@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        { "header": "X-Frame-Options", "operation": "remove" },
+        { "header": "Frame-Options", "operation": "remove" },
+        { "header": "Content-Security-Policy", "operation": "remove" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*",
+      "resourceTypes": ["sub_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Sec-Fetch-Dest", "operation": "remove" },
+        { "header": "Sec-Fetch-Mode", "operation": "set", "value": "navigate" },
+        { "header": "Sec-Fetch-Site", "operation": "set", "value": "same-origin" }
+      ]
+    },
+    "condition": {
+      "requestDomains": ["facebook.com", "www.facebook.com", "threads.com", "www.threads.com", "threads.net", "www.threads.net", "instagram.com", "www.instagram.com", "web.whatsapp.com"],
+      "resourceTypes": ["sub_frame"]
+    }
+  }
+]

@@ -1,0 +1,313 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Side Panel</title>
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+      }
+      #nav-bar {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        background-color: #202124;
+        border-bottom: 1px solid #3c4043;
+        height: 48px;
+        box-sizing: border-box;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .nav-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: #e8eaed;
+      }
+      .nav-btn:hover {
+        background-color: #3c4043;
+      }
+      #url-bar {
+        flex-grow: 1;
+        padding: 6px 12px;
+        border: 1px solid #5f6368;
+        border-radius: 16px;
+        background-color: #303134;
+        font-size: 13px;
+        color: #e8eaed;
+        outline: none;
+      }
+      #url-bar:focus {
+        background-color: #202124;
+        border-color: #8ab4f8;
+      }
+      #content-container {
+        position: relative;
+        flex-grow: 1;
+        width: 100%;
+        box-sizing: border-box;
+        background-color: transparent;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+        background-color: #ffffff;
+      }
+      #placeholder {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        color: #5f6368;
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #dadce0;
+      }
+      .warning {
+        margin-top: 24px;
+        padding: 12px;
+        background-color: #fef7e0;
+        border: 1px solid #fbbc04;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #b06000;
+        max-width: 300px;
+      }
+      #drag-overlay {
+        position: fixed; /* Cover the entire side panel including nav bar */
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(26, 115, 232, 0.2);
+        border: 4px dashed #1a73e8;
+        box-sizing: border-box;
+        z-index: 99999;
+        display: none;
+        pointer-events: none;
+      }
+      body.is-dragging #drag-overlay {
+        display: block;
+        pointer-events: auto;
+      }
+
+      /* --- Permission Screen --- */
+      #permission-screen {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        padding: 32px 24px;
+        box-sizing: border-box;
+        text-align: center;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        color: #e8eaed;
+      }
+      #permission-screen.visible {
+        display: flex;
+      }
+      .perm-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      }
+      .perm-site-name {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #ffffff;
+      }
+      .perm-desc {
+        font-size: 13px;
+        color: #9aa0a6;
+        margin-bottom: 28px;
+        line-height: 1.6;
+        max-width: 260px;
+      }
+      .perm-steps {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 28px;
+        text-align: left;
+        max-width: 280px;
+        width: 100%;
+      }
+      .perm-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12px;
+        color: #9aa0a6;
+        margin-bottom: 10px;
+      }
+      .perm-step:last-child {
+        margin-bottom: 0;
+      }
+      .perm-step-num {
+        background: #4285f4;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .perm-btn-row {
+        display: flex;
+        gap: 12px;
+      }
+      .perm-btn-allow {
+        background: #4285f4;
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .perm-btn-allow:hover {
+        background: #3367d6;
+      }
+      .perm-btn-deny {
+        background: rgba(255, 255, 255, 0.08);
+        color: #9aa0a6;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .perm-btn-deny:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .perm-loading {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: #9aa0a6;
+      }
+      .perm-loading.visible {
+        display: flex;
+      }
+      .perm-spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        border-top-color: #4285f4;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="nav-bar">
+      <button class="nav-btn" id="btn-back" title="Back">⬅️</button>
+      <button class="nav-btn" id="btn-forward" title="Forward">➡️</button>
+      <button class="nav-btn" id="btn-home" title="Home">🏠</button>
+      <button class="nav-btn" id="btn-refresh" title="Refresh">🔄</button>
+      <input
+        type="text"
+        id="url-bar"
+        placeholder="Enter URL or Drop link here..."
+      />
+    </div>
+    <div id="content-container">
+      <div id="placeholder">
+        <div class="icon">🖱️</div>
+        <div>Drop a link here.</div>
+        <div class="warning">
+          Note: Some websites refuse to load in a side panel due to their
+          security settings.
+        </div>
+      </div>
+      <iframe
+        id="content-frame"
+        style="display: none"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      ></iframe>
+
+      <!-- Permission Required Screen for restricted sites (Facebook, Threads, etc.) -->
+      <div id="permission-screen">
+        <img id="perm-icon" class="perm-icon" src="" alt="site icon" />
+        <div id="perm-site-name" class="perm-site-name"></div>
+        <div class="perm-desc">
+          需要允許存取才能在側邊欄顯示此網站的內容，並保持您的登入狀態。
+        </div>
+        <div class="perm-steps">
+          <div class="perm-step">
+            <div class="perm-step-num">1</div>
+            <div>點擊「允許」，系統將開啟一個新分頁</div>
+          </div>
+          <div class="perm-step">
+            <div class="perm-step-num">2</div>
+            <div>在新分頁中登入您的帳號（若尚未登入）</div>
+          </div>
+          <div class="perm-step">
+            <div class="perm-step-num">3</div>
+            <div>登入成功後，分頁會自動關閉並在側邊欄載入</div>
+          </div>
+        </div>
+        <div id="perm-buttons" class="perm-btn-row">
+          <button class="perm-btn-allow" id="perm-allow">允許 (Allow)</button>
+          <button class="perm-btn-deny" id="perm-deny">拒絕</button>
+        </div>
+        <div id="perm-loading" class="perm-loading">
+          <div class="perm-spinner"></div>
+          <div>等待登入完成，完成後請關閉分頁...</div>
+        </div>
+      </div>
+
+      <div id="drag-overlay"></div>
+    </div>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
